@@ -20,7 +20,7 @@ export function PantallaResultat({ idSessio, onPagat }: Props) {
         if (dades.error) return setError(dades.error)
         setResultat(dades)
         // ✏️ FORAT 25 · Si Stripe confirma que s'ha pagat, buida el carro (crida onPagat)
-        forat(25)
+        if (dades.pagat) onPagat()
       })
       .catch(() => setError('No puc parlar amb el servidor'))
   }, [idSessio, onPagat])

@@ -32,12 +32,13 @@ export default function App() {
       const resposta = await fetch('/api/pagar', {
         method: 'POST',
         // ✏️ FORAT 23 · Digues al servidor que li envies JSON i envia-li les línies del carro com a { linies: [...] }
-        ...forat(23)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ linies: carro.linies }),
       })
       const dades = await resposta.json()
       if (dades.url) {
         // ✏️ FORAT 24 · Envia el navegador a la pàgina de pagament de Stripe (és a dades.url)
-        forat(24)
+        window.location.href = dades.url
         return
       }
       setError(dades.error)
