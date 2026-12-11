@@ -26,7 +26,7 @@ export function TargetaProducte({ producte, unitatsAlCarro, onAfegir }: Props) {
       <p className="preu">{euros(producte.preu)}</p>
       <button
         // ✏️ FORAT 21 · En clicar, afegeix aquest producte al carro (fes servir la prop onAfegir amb l'id)
-        onClick={forat(21)}
+        onClick={() => onAfegir(producte.id)}
         disabled={ple}
       >
         {textBoto}

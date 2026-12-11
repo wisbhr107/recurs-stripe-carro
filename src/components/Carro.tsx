@@ -18,7 +18,7 @@ export function Carro({ linies, productes, esperant, onAfegir, onTreure, onElimi
   const producteDe = (id: string) => productes.find((p) => p.id === id)
 
   // ✏️ FORAT 22 · Total en cèntims: la suma de preu × quantitat de cada línia (fes servir producteDe)
-  const total = forat(22)
+  const total = linies.reduce((suma, l) => suma + (producteDe(l.id)?.preu ?? 0) * l.quantitat, 0)
 
   if (linies.length === 0) {
     return (

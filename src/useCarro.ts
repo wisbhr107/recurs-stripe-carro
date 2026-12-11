@@ -12,12 +12,12 @@ export const CLAU_CARRO = 'botiga-dam2-carro'
  */
 export function useCarro() {
   // ✏️ FORAT 13 · Estat inicial: el carro desat al localStorage (convertit de JSON) o, si no n'hi ha, una llista buida
-  const [linies, setLinies] = useState<LiniaCarro[]>(() => forat(13))
+  const [linies, setLinies] = useState<LiniaCarro[]>(() => JSON.parse(localStorage.getItem(CLAU_CARRO) ?? '[]'))
 
   // Cada vegada que canvia el carro, el tornem a desar
   useEffect(() => {
     // ✏️ FORAT 14 · Desa el carro al localStorage, convertit a text JSON
-    forat(14)
+    localStorage.setItem(CLAU_CARRO, JSON.stringify(linies))
   }, [linies])
 
   function afegir(id: string) {
@@ -25,10 +25,10 @@ export function useCarro() {
       const jaHiEs = actuals.some((l) => l.id === id)
       if (jaHiEs) {
         // ✏️ FORAT 15 · Llista NOVA on la línia d'aquest producte té una unitat més (sense passar de MAX_UNITATS)
-        return forat(15)
+        return actuals.map((l) => l.id === id ? { ...l, quantitat: Math.min(l.quantitat + 1, MAX_UNITATS) } : l)
       }
       // ✏️ FORAT 16 · Llista NOVA amb totes les línies d'abans i una de nova per a aquest producte amb 1 unitat
-      return forat(16)
+      return [...actuals, { id, quantitat: 1 }]
     })
   }
 
@@ -37,20 +37,20 @@ export function useCarro() {
       actuals
         .map((l) => (l.id === id ? { ...l, quantitat: l.quantitat - 1 } : l))
         // ✏️ FORAT 17 · Queda't només amb les línies que encara tenen alguna unitat
-        .filter(forat(17)),
+        .filter((l) => l.quantitat > 0),
     )
   }
 
   function eliminar(id: string) {
     // ✏️ FORAT 18 · Treu del carro la línia d'aquest producte, tingui les unitats que tingui
-    setLinies((actuals) => forat(18))
+    setLinies((actuals) => actuals.filter((l) => l.id !== id))
   }
 
   // useCallback: sempre és la mateixa funció, i per això es pot posar a les dependències d'un useEffect
   const buidar = useCallback(() => setLinies([]), [])
 
   // ✏️ FORAT 19 · Nombre total d'unitats del carro (la suma de totes les quantitats)
-  const unitats = forat(19)
+  const unitats = linies.reduce((suma, l) => suma + l.quantitat, 0)
 
   return { linies, unitats, afegir, treure, eliminar, buidar }
 }

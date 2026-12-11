@@ -20,7 +20,7 @@ export default function App() {
   // En arrencar, demanem el catàleg (noms i preus) al NOSTRE servidor
   useEffect(() => {
     // ✏️ FORAT 20 · Fes la petició GET a /api/productes i converteix la resposta a JSON
-    forat(20)
+    fetch('/api/productes').then((resposta) => resposta.json())
       .then((dades: Producte[] | { error: string }) => ('error' in dades ? setError(dades.error) : setProductes(dades)))
       .catch(() => setError('No puc parlar amb el servidor. Està engegat?'))
   }, [])
