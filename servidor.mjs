@@ -40,31 +40,31 @@ app.post('/api/pagar', async (req, res) => {
   const { linies } = req.body ?? {}
 
   // ✏️ FORAT 03 · Comprova que «linies» és una llista (array) i que no és buida
-  if (forat(3)) {
+  if (!Array.isArray(linies) || linies.length === 0) {
     return res.status(400).json({ error: 'El carro és buit' })
   }
 
   const line_items = []
   for (const linia of linies) {
     // ✏️ FORAT 04 · Busca al CATALEG el producte que té l'id d'aquesta línia
-    const producte = forat(4)
+    const producte = CATALEG.find((p) => p.id === linia.id)
     if (!producte) {
       return res.status(400).json({ error: `Producte desconegut: ${linia.id}` })
     }
 
     // ✏️ FORAT 05 · La quantitat ha de ser un nombre enter entre 1 i MAX_UNITATS
-    const quantitatValida = forat(5)
+    const quantitatValida = Number.isInteger(linia.quantitat) && linia.quantitat >= 1 && linia.quantitat <= MAX_UNITATS
     if (!quantitatValida) {
       return res.status(400).json({ error: `Quantitat no vàlida per a ${producte.nom}` })
     }
 
     line_items.push({
       // ✏️ FORAT 06 · Quantes unitats d'aquest producte vol el client
-      quantity: forat(6),
+      quantity: linia.quantitat,
       price_data: {
         currency: 'eur',
         // ✏️ FORAT 07 · Preu unitari en cèntims, tret del catàleg del servidor (mai del que enviï la web)
-        unit_amount: forat(7),
+        unit_amount: producte.preu,
         product_data: { name: producte.nom },
       },
     })
@@ -74,7 +74,7 @@ app.post('/api/pagar', async (req, res) => {
     mode: 'payment',
     line_items,
     // ✏️ FORAT 08 · Adreça de tornada si es paga: la web amb l'id de la sessió, que Stripe hi escriurà
-    success_url: forat(8),
+    success_url: `${URL_WEB}/?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${URL_WEB}/?cancelat=1`,
   })
   res.json({ url: sessio.url })
@@ -83,17 +83,17 @@ app.post('/api/pagar', async (req, res) => {
 // 3. Preguntar a Stripe com ha acabat una sessió i què s'hi ha cobrat
 app.get('/api/sessio/:id', async (req, res) => {
   // ✏️ FORAT 09 · Demana a Stripe la sessió de pagament que té aquest id
-  const sessio = forat(9)
+  const sessio = await stripe.checkout.sessions.retrieve(req.params.id)
   // ✏️ FORAT 10 · Demana a Stripe els articles (line items) que s'han cobrat en aquesta sessió
-  const articles = forat(10)
+  const articles = await stripe.checkout.sessions.listLineItems(req.params.id)
 
   res.json({
     // ✏️ FORAT 11 · Només és «pagat» si Stripe diu que l'estat del pagament és 'paid'
-    pagat: forat(11),
+    pagat: sessio.payment_status === 'paid',
     import: sessio.amount_total,
     correu: sessio.customer_details?.email ?? null,
     // ✏️ FORAT 12 · Converteix cada article de Stripe en un objecte { nom, quantitat, import }
-    linies: forat(12),
+    linies: articles.data.map((a) => ({ nom: a.description, quantitat: a.quantity, import: a.amount_total })),
   })
 })
 
